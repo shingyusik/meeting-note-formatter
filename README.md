@@ -9,24 +9,30 @@
 - **Notion 연동**: 정형화된 템플릿으로 Notion 페이지 자동 생성
 - **LangGraph 워크플로우**: 안정적인 ETL 파이프라인
 
-## Quick Start
+## Quick Start (uv 사용)
 
-### 1. 환경 설정
+### 1. uv 설치 (없는 경우)
+
+```bash
+# macOS/Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+### 2. 프로젝트 설정
 
 ```bash
 # 프로젝트 클론
 git clone <repository-url>
 cd meeting-note-formatter
 
-# 가상환경 생성 및 활성화
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-
-# 의존성 설치
-pip install -e ".[dev]"
+# 의존성 설치 (가상환경 자동 생성)
+uv sync
 ```
 
-### 2. 환경 변수 설정
+### 3. 환경 변수 설정
 
 ```bash
 cp .env.example .env
@@ -41,7 +47,7 @@ NOTION_DATABASE_ID=your-database-id
 AUTH_TOKEN=your-secure-auth-token
 ```
 
-### 3. Notion 데이터베이스 설정
+### 4. Notion 데이터베이스 설정
 
 Notion에서 다음 속성을 가진 데이터베이스를 생성:
 
@@ -56,14 +62,14 @@ Notion에서 다음 속성을 가진 데이터베이스를 생성:
 - [Notion Integrations](https://www.notion.so/my-integrations)에서 Integration 생성
 - 데이터베이스 페이지에서 "..." → "Connections" → Integration 추가
 
-### 4. 서버 실행
+### 5. 서버 실행
 
 ```bash
 # 개발 모드 (auto-reload)
-uvicorn mnf.main:app --reload
+uv run uvicorn mnf.main:app --reload
 
-# 또는
-python -m mnf.main
+# 또는 스크립트 사용
+uv run mnf
 ```
 
 서버가 `http://localhost:8000`에서 실행됩니다.
@@ -151,27 +157,29 @@ meeting-note-formatter/
 └── README.md
 ```
 
-## 테스트
+## 개발
+
+### 테스트 실행
 
 ```bash
 # 전체 테스트 실행
-pytest
+uv run pytest
 
 # 커버리지 포함
-pytest --cov=mnf
+uv run pytest --cov=mnf
 
 # 특정 테스트 실행
-pytest tests/test_api/test_webhook.py -v
+uv run pytest tests/test_api/test_webhook.py -v
 ```
 
-## 개발
+### 코드 품질
 
 ```bash
-# 코드 포매팅 검사
-ruff check .
+# 린트 검사
+uv run ruff check .
 
-# 코드 포매팅 자동 수정
-ruff check --fix .
+# 린트 자동 수정
+uv run ruff check --fix .
 ```
 
 ## 아키텍처
