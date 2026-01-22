@@ -1,4 +1,4 @@
-"""Map node - Transform MeetingData to Notion blocks (handled in NotionService)."""
+"""Map node - Validation step before loading to Notion."""
 
 import logging
 
@@ -14,17 +14,24 @@ def map_node(state: WorkflowState) -> dict:
     The actual block mapping is done in NotionService for encapsulation.
     This node validates that we have the required data to proceed.
 
+    Supports both consultation data (text parser) and meeting data (LLM).
+
     Args:
         state: Current workflow state
 
     Returns:
         Empty dict (pass-through) or error state
     """
+    consultation_data = state.get("consultation_data")
     meeting_data = state.get("meeting_data")
 
-    if meeting_data is None:
-        logger.error("No meeting data available for mapping")
-        return {"error": "No meeting data available"}
-
-    logger.info(f"Mapping validated for: {meeting_data.title}")
-    return {}
+    # Check if we have any data to process
+    if consultation_data is not None:
+        logger.info(f"Mapping validated for consultation: {consultation_data.basic_info.name}")
+        return {}
+    elif meeting_data is not None:
+        logger.info(f"Mapping validated for meeting: {meeting_data.title}")
+        return {}
+    else:
+        logger.error("No data available for mapping")
+        return {"error": "No data available"}

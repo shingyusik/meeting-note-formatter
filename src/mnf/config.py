@@ -1,5 +1,7 @@
 """Application configuration using Pydantic Settings."""
 
+from typing import Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,8 +14,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # OpenAI
-    openai_api_key: str
+    # OpenAI (optional - for future LLM-based parsing)
+    openai_api_key: Optional[str] = None
     openai_model: str = "gpt-4o-mini"
 
     # Notion
@@ -22,6 +24,9 @@ class Settings(BaseSettings):
 
     # Auth
     auth_token: str
+
+    # Feature flags
+    use_llm_parser: bool = False  # Set to True to enable LLM-based parsing
 
 
 def get_settings() -> Settings:

@@ -1,20 +1,19 @@
 """Webhook payload model."""
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Optional
 
 from pydantic import BaseModel, Field
 
 
 class WebhookPayload(BaseModel):
-    """Incoming webhook payload from external services."""
+    """Incoming webhook payload for consultation data."""
 
-    source: Literal["Zoom", "Phone", "Manual"] = Field(description="Source of the meeting notes")
     content: str = Field(
-        description="Raw meeting summary text",
+        description="Raw consultation text in structured format",
         min_length=1,
     )
     timestamp: Optional[datetime] = Field(
         default=None,
-        description="Meeting timestamp (ISO-8601). Defaults to current time if not provided.",
+        description="Submission timestamp (ISO-8601). Defaults to current time if not provided.",
     )

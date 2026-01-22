@@ -1,4 +1,4 @@
-"""Webhook endpoint for receiving meeting notes."""
+"""Webhook endpoint for receiving consultation data."""
 
 import logging
 from datetime import datetime, timezone
@@ -26,30 +26,30 @@ class WebhookResponse(BaseModel):
 
 
 @router.post(
-    "/webhook/meeting",
+    "/webhook/consultation",
     response_model=WebhookResponse,
     status_code=status.HTTP_200_OK,
 )
-async def process_meeting_webhook(
+async def process_consultation_webhook(
     payload: WebhookPayload,
     _token: Annotated[str, Depends(verify_auth_token)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> WebhookResponse:
     """
-    Process incoming meeting notes webhook.
+    Process incoming consultation data webhook.
 
-    Receives meeting summary text, parses it with LLM,
+    Receives structured consultation text, parses it,
     and creates a formatted Notion page.
 
     Args:
-        payload: Webhook payload with source, content, and optional timestamp
+        payload: Webhook payload with content and optional timestamp
         _token: Verified auth token (unused but required for auth)
         settings: Application settings
 
     Returns:
         WebhookResponse with status and page URL on success
     """
-    logger.info(f"Received webhook from source: {payload.source}")
+    logger.info("Received consultation webhook")
 
     # Set timestamp to now if not provided
     timestamp = payload.timestamp or datetime.now(timezone.utc)
@@ -60,7 +60,6 @@ async def process_meeting_webhook(
     try:
         result = await workflow.ainvoke(
             {
-                "source": payload.source,
                 "content": payload.content,
                 "timestamp": timestamp,
             }
@@ -86,7 +85,7 @@ async def process_meeting_webhook(
         return WebhookResponse(
             status="success",
             page_url=page_url,
-            message="Meeting notes processed and saved to Notion",
+            message="Consultation data processed and saved to Notion",
         )
 
     except HTTPException:
