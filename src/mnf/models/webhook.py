@@ -6,12 +6,14 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
+from mnf.models.consultation import ConsultationData
+
+
 class WebhookPayload(BaseModel):
     """Incoming webhook payload for consultation data."""
 
-    content: str = Field(
-        description="Raw consultation text in structured format",
-        min_length=1,
+    content: ConsultationData = Field(
+        description="Structured consultation data",
     )
     timestamp: Optional[datetime] = Field(
         default=None,

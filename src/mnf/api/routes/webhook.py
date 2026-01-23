@@ -54,15 +54,20 @@ async def process_consultation_webhook(
     # Set timestamp to now if not provided
     timestamp = payload.timestamp or datetime.now(timezone.utc)
 
-    # Create and run workflow
-    workflow = create_workflow(settings)
-
+    # Directly use NotionService since data is already structured
+    # (Bypassing LangGraph workflow as it was designed for text parsing)
+    from mnf.services.notion import NotionService
+    
     try:
-        result = await workflow.ainvoke(
-            {
-                "content": payload.content,
-                "timestamp": timestamp,
-            }
+        notion_service = NotionService(settings)
+        page_url = await notion_service.create_consultation_page(payload.content)
+
+        logger.info(f"Successfully created page: {page_url}")
+
+        return WebhookResponse(
+            status="success",
+            page_url=page_url,
+            message="Consultation data processed and saved to Notion",
         )
 
         # Check for errors
