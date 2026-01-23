@@ -7,7 +7,7 @@
 ## Features
 
 - **웹훅 기반 자동화**: 구조화된 텍스트를 Notion에 자동 저장
-- **텍스트 파서**: 정규식 기반 구조화된 데이터 파싱 (LLM 없이 동작)
+- **JSON 기반 입력**: 구조화된 JSON 데이터를 직접 수신하여 처리 (파싱 오류 제거)
 - **선택적 LLM 지원**: 필요시 OpenAI GPT-4o-mini를 활용한 회의 내용 파싱 (기본 비활성화)
 - **Notion 연동**: 정형화된 템플릿으로 Notion 페이지 자동 생성
 - **LangGraph 워크플로우**: 안정적인 ETL 파이프라인
@@ -99,7 +99,27 @@ curl -X POST http://localhost:8000/api/v1/webhook/consultation \
   -H "Content-Type: application/json" \
   -H "X-Auth-Token: your-secure-auth-token" \
   -d '{
-    "content": "**기본 정보**\n\n* **이름:** 김철수\n* **상담 진행 상태:** 상담 대기\n* **상담 일시:** 01/23/2026 14:00\n* **제출 일시:** 01/23/2026 13:00\n\n**STEP 1. 미국 이민 고려 사유**\n* **사유:** 자녀 교육\n\n**STEP 2. 희망 체류 시작 시기**\n* **희망 시기:** 2-3년 이내\n\n**STEP 3. 자녀 유무**\n* **자녀 유무:** 예\n* **자녀 수:** 2명\n* **자녀 출생년도:** 2010, 2012\n\n**STEP 7. 연락처 정보**\n* **이름:** 김철수\n* **전화번호:** 010-1234-5678\n* **이메일:** test@example.com\n\n**STEP 8. 추가 전달 내용**\n* **내용:** 별도 문의사항 없음"
+    "content": {
+        "basic_info": {
+            "name": "홍길동",
+            "consultation_status": "상담 대기",
+            "consultation_datetime": "2026-01-23 15:00",
+            "submission_datetime": "2026-01-23 14:00"
+        },
+        "step1_immigration": { "reasons": ["자녀 교육"] },
+        "step2_timing": { "preferred_timing": "1년 이내" },
+        "step3_children": { "has_children": true, "child_count": 2, "birth_years": ["2015", "2018"] },
+        "step4_residence": { "location": "서울" },
+        "step5_prior_consultation": { "has_experience": false },
+        "step6_visa_status": { "status": "없음" },
+        "step7_contact": {
+            "name": "홍길동",
+            "preferred_time": "오후 2시",
+            "phone": "010-1234-5678",
+            "email": "test@example.com"
+        },
+        "step8_additional": { "content": "잘 부탁드립니다." }
+    }
   }'
 ```
 
