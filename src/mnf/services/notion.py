@@ -1,7 +1,7 @@
 """Notion Service for creating pages with rich block structure."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Union
 
 from notion_client import Client
@@ -55,12 +55,26 @@ class NotionService:
 
     def _build_consultation_properties(self, data: ConsultationData) -> dict[str, Any]:
         """Build Notion page properties for consultation."""
-        # Parse date from string (MM/DD/YYYY HH:MM format)
+        # Parse date from string
+        # Supports:
+        # 1. YYYY-MM-DD HH:MM (e.g., 2026-02-01 10:00)
+        # 2. MM/DD/YYYY HH:MM (e.g., 02/01/2026 10:00)
         date_str = data.basic_info.consultation_datetime
-        try:
-            dt = datetime.strptime(date_str, "%m/%d/%Y %H:%M")
+        dt = None
+        for fmt in ["%Y-%m-%d %H:%M", "%m/%d/%Y %H:%M"]:
+            try:
+                dt = datetime.strptime(date_str, fmt)
+                break
+            except ValueError:
+                continue
+        
+        if dt:
+            # Assume input date is in KST (UTC+9)
+            kst = timezone(timedelta(hours=9))
+            dt = dt.replace(tzinfo=kst)
             date_iso = dt.isoformat()
-        except ValueError:
+        else:
+            logger.warning(f"Failed to parse date: {date_str}. Using current time.")
             date_iso = datetime.now().isoformat()
 
         return {
